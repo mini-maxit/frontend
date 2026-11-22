@@ -13,6 +13,7 @@ export function getDashboardTitleTranslationFromPathname(pathname: string): stri
     [AppRoutes.BrowseContests]: () => m.sidebar_browse_contests(),
     [AppRoutes.UserTasks]: () => m.sidebar_your_tasks(),
     [AppRoutes.UserProfile]: () => m.sidebar_profile(),
+    [AppRoutes.UserProfileEdit]: () => m.profile_edit_profile(),
     [AppRoutes.Admin]: () => m.sidebar_admin(),
     [AppRoutes.TeacherContests]: () => m.sidebar_admin_contests(),
     [AppRoutes.TeacherGroups]: () => m.groups_management_title(),

@@ -13,8 +13,10 @@ export {
 export {
   ChangePasswordSchema,
   UpdateUserSchema,
+  UpdateProfileSchema,
   type ChangePasswordInput,
-  type UpdateUserInput
+  type UpdateUserInput,
+  type UpdateProfileInput
 } from './user';
 
 // Task schemas
