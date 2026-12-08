@@ -1,7 +1,7 @@
 <script lang="ts">
   import { formatUserName } from '#lib/utils/user.js';
   import { userStore } from '#lib/stores/user-store.svelte.js';
-  import { UserRole } from '#lib/dto/jwt.js';
+  import { getEffectivePermission, canManageCollaborators } from '#lib/utils/accessControl.js';
   import {
     LoadingSpinner,
     ErrorCard,
@@ -20,7 +20,7 @@
   import Users from '@lucide/svelte/icons/users';
   import * as m from '#lib/paraglide/messages.js';
   import { formatDistanceToNow } from 'date-fns';
-  import { Permission, ResourceType, type Collaborator } from '#lib/dto/accessControl.js';
+  import { ResourceType } from '#lib/dto/accessControl.js';
   import type { PaginatedData } from '#lib/dto/response.js';
   import type { User } from '#lib/dto/user.js';
 
@@ -32,7 +32,6 @@
 
   let { data }: Props = $props();
   const contestId = $derived(data.contestId);
-  const currentUser = $derived(userStore.getUserUnsafe());
   const accessControlService = getAccessControlInstance();
 
   const collaboratorsQuery = createParameterizedQuery(
@@ -57,23 +56,10 @@
     }
   );
 
-  // Get current user's permission level
-  const currentUserPermission = $derived.by(() => {
-    if (!collaboratorsQuery.current) return Permission.Edit;
-    const currentUserCollaborator = collaboratorsQuery.current.find(
-      (c: Collaborator) => c.userId === currentUser.id
-    );
-    const own = currentUserCollaborator?.permission;
-    if (own === Permission.Owner) return Permission.Owner;
-    // Admins pass every Manage check on the backend, collaborator or not
-    if (currentUser.role === UserRole.Admin) return Permission.Manage;
-    return own ?? Permission.Edit;
-  });
-
-  // Check if current user has manage or owner permission (can edit other collaborators)
-  const canEditCollaborators = $derived(
-    currentUserPermission === Permission.Manage || currentUserPermission === Permission.Owner
+  const currentUserPermission = $derived(
+    getEffectivePermission(collaboratorsQuery.current, userStore.getUserUnsafe())
   );
+  const canEditCollaborators = $derived(canManageCollaborators(currentUserPermission));
 </script>
 
 <div class="space-y-6">
