@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { superForm, defaults } from 'sveltekit-superforms';
   import { showApiError } from '#lib/errors/backend-error.js';
   import { valibot } from 'sveltekit-superforms/adapters';
@@ -25,21 +26,10 @@
   const userManagementService = getUserManagementInstance();
 
   // Initialize superform for SPA mode with client-side validation
-  const { form, errors, enhance, submitting } = superForm(
-    defaults(
-      user
-        ? {
-            userId: user.id,
-            name: user.name,
-            surname: user.surname,
-            email: user.email,
-            role: user.role
-          }
-        : {},
-      valibot(UpdateUserSchema)
-    ),
+  const { form, errors, enhance, submitting, reset } = superForm(
+    defaults(valibot(UpdateUserSchema)),
     {
-      id: user ? `edit-user-${user.id}` : 'edit-user',
+      id: 'edit-user',
       validators: valibot(UpdateUserSchema),
       SPA: true,
       dataType: 'json',
@@ -69,6 +59,21 @@
       }
     }
   );
+
+  // The dialog is mounted before any user is picked, so load the selected user's
+  // current values every time it opens.
+  $effect(() => {
+    if (open && user) {
+      const current = {
+        userId: user.id,
+        name: user.name,
+        surname: user.surname,
+        email: user.email,
+        role: user.role
+      };
+      untrack(() => reset({ newState: current }));
+    }
+  });
 
   const roleOptions = [
     { value: UserRole.Student, label: m.admin_users_role_student() },
