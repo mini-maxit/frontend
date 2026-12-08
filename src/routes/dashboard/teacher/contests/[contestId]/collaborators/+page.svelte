@@ -1,6 +1,7 @@
 <script lang="ts">
   import { formatUserName } from '#lib/utils/user.js';
   import { userStore } from '#lib/stores/user-store.svelte.js';
+  import { UserRole } from '#lib/dto/jwt.js';
   import {
     LoadingSpinner,
     ErrorCard,
@@ -31,7 +32,7 @@
 
   let { data }: Props = $props();
   const contestId = $derived(data.contestId);
-  const currentUserId = $derived(userStore.getUserUnsafe().id);
+  const currentUser = $derived(userStore.getUserUnsafe());
   const accessControlService = getAccessControlInstance();
 
   const collaboratorsQuery = createParameterizedQuery(
@@ -60,9 +61,13 @@
   const currentUserPermission = $derived.by(() => {
     if (!collaboratorsQuery.current) return Permission.Edit;
     const currentUserCollaborator = collaboratorsQuery.current.find(
-      (c: Collaborator) => c.userId === currentUserId
+      (c: Collaborator) => c.userId === currentUser.id
     );
-    return currentUserCollaborator?.permission ?? Permission.Edit;
+    const own = currentUserCollaborator?.permission;
+    if (own === Permission.Owner) return Permission.Owner;
+    // Admins pass every Manage check on the backend, collaborator or not
+    if (currentUser.role === UserRole.Admin) return Permission.Manage;
+    return own ?? Permission.Edit;
   });
 
   // Check if current user has manage or owner permission (can edit other collaborators)
