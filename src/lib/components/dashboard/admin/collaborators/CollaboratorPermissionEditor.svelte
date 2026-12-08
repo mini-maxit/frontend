@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import * as Popover from '#lib/components/ui/popover/index.js';
   import { showApiError } from '#lib/errors/backend-error.js';
   import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -43,13 +44,14 @@
   // Owner permission cannot be changed, and user needs canEdit permission
   const isEditable = $derived(canEdit && currentPermission !== Permission.Owner);
 
+  // Initial values only; handlePermissionSelect sets the permission and onUpdate reads live ids.
   const { form, errors, enhance, submitting } = superForm(
     defaults(
-      { resourceId: resourceId, userId, permission: currentPermission },
+      untrack(() => ({ resourceId, userId, permission: currentPermission })),
       valibot(UpdateCollaboratorSchema)
     ),
     {
-      id: `${resourceType}-collab-perm-${resourceId}-${userId}`,
+      id: untrack(() => `${resourceType}-collab-perm-${resourceId}-${userId}`),
       validators: valibot(UpdateCollaboratorSchema),
       SPA: true,
       dataType: 'json',
@@ -58,12 +60,9 @@
         if (!accessControlService || !form.valid) return;
 
         try {
-          await accessControlService.updateCollaborator(
-            resourceType,
-            form.data.resourceId,
-            form.data.userId,
-            { permission: form.data.permission as Permission.Edit | Permission.Manage }
-          );
+          await accessControlService.updateCollaborator(resourceType, resourceId, userId, {
+            permission: form.data.permission as Permission.Edit | Permission.Manage
+          });
           toast.success(m.collaborators_update_success());
           dialogOpen = false;
           selectedPermission = null;

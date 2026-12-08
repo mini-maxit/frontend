@@ -4,8 +4,8 @@
 
   let { width = 24, height = 24, primaryColor = false, clickable = true } = $props();
 
-  const strokeColor = primaryColor ? 'var(--primary)' : 'var(--primary-foreground)';
-  const fillColor = primaryColor ? 'var(--primary)' : 'var(--primary-foreground)';
+  const strokeColor = $derived(primaryColor ? 'var(--primary)' : 'var(--primary-foreground)');
+  const fillColor = $derived(primaryColor ? 'var(--primary)' : 'var(--primary-foreground)');
   const homeUrl = localizeHref(AppRoutes.Home);
 </script>
 
