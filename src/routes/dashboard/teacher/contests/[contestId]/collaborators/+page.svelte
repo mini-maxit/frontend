@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatUserName } from '#lib/utils/user.js';
+  import { userStore } from '#lib/stores/user-store.svelte.js';
   import {
     LoadingSpinner,
     ErrorCard,
@@ -25,12 +26,12 @@
   interface Props {
     data: {
       contestId: number;
-      currentUserId: number;
     };
   }
 
   let { data }: Props = $props();
   const contestId = $derived(data.contestId);
+  const currentUserId = $derived(userStore.getUserUnsafe().id);
   const accessControlService = getAccessControlInstance();
 
   const collaboratorsQuery = createParameterizedQuery(
@@ -59,7 +60,7 @@
   const currentUserPermission = $derived.by(() => {
     if (!collaboratorsQuery.current) return Permission.Edit;
     const currentUserCollaborator = collaboratorsQuery.current.find(
-      (c: Collaborator) => c.userId === data.currentUserId
+      (c: Collaborator) => c.userId === currentUserId
     );
     return currentUserCollaborator?.permission ?? Permission.Edit;
   });
