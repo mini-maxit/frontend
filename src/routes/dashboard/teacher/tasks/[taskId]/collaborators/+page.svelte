@@ -16,16 +16,8 @@
     CollaboratorPermissionEditor,
     RemoveCollaboratorButton
   } from '#lib/components/dashboard/admin/tasks/index.js';
-  import {
-    Card,
-    CardHeader,
-    CardTitle,
-    CardDescription,
-    CardContent
-  } from '#lib/components/ui/card/index.js';
+  import * as Table from '#lib/components/ui/table/index.js';
   import Users from '@lucide/svelte/icons/users';
-  import Mail from '@lucide/svelte/icons/mail';
-  import Calendar from '@lucide/svelte/icons/calendar';
   import * as m from '#lib/paraglide/messages.js';
   import { formatDistanceToNow } from 'date-fns';
   import { Permission, ResourceType, type Collaborator } from '#lib/dto/accessControl.js';
@@ -120,68 +112,64 @@
         icon={Users}
       />
     {:else if collaboratorsQuery.current}
-      <div class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        {#each collaboratorsQuery.current as collaborator (collaborator.userId)}
-          <Card class="transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-            <CardHeader>
-              <div class="flex items-center justify-between">
-                <div class="min-w-0 flex-1">
-                  <CardTitle class="truncate"
-                    >{formatUserName({
-                      name: collaborator.firstName,
-                      surname: collaborator.lastName
-                    })}</CardTitle
-                  >
-                  <p class="truncate text-sm text-muted-foreground">
-                    {collaborator.firstName}
-                    {collaborator.lastName}
-                  </p>
-                </div>
-                <div class="flex items-center gap-1">
-                  <CollaboratorPermissionEditor
-                    {taskId}
-                    userId={collaborator.userId}
-                    userName={formatUserName({
-                      name: collaborator.firstName,
-                      surname: collaborator.lastName
-                    })}
-                    currentPermission={collaborator.permission}
-                    canEdit={canEditCollaborators}
-                    onSuccess={() => collaboratorsQuery.refresh()}
-                  />
-                  <RemoveCollaboratorButton
-                    {taskId}
-                    userId={collaborator.userId}
-                    userName={formatUserName({
-                      name: collaborator.firstName,
-                      surname: collaborator.lastName
-                    })}
-                    targetPermission={collaborator.permission}
-                    {currentUserPermission}
-                    onSuccess={() => {
-                      collaboratorsQuery.refresh();
-                      assignableUsersQuery.refresh();
-                    }}
-                  />
-                </div>
-              </div>
-              <CardDescription class="flex items-center gap-1.5">
-                <Mail class="h-3.5 w-3.5" />
-                {collaborator.userEmail}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div class="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Calendar class="h-3.5 w-3.5" />
-                <span>{m.task_collaborators_added()}:</span>
-                <span
-                  >{formatDistanceToNow(new Date(collaborator.addedAt), { addSuffix: true })}</span
+      <Table.Root>
+        <Table.Header>
+          <Table.Row class="hover:[&,&>svelte-css-wrapper]:[&>th,td]:bg-transparent">
+            <Table.Head>{m.task_collaborators_name()}</Table.Head>
+            <Table.Head class="hidden md:table-cell">{m.task_collaborators_email()}</Table.Head>
+            <Table.Head>{m.task_collaborators_permission()}</Table.Head>
+            <Table.Head class="hidden lg:table-cell">{m.task_collaborators_added()}</Table.Head>
+            <Table.Head class="text-right">{m.task_collaborators_actions()}</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {#each collaboratorsQuery.current as collaborator (collaborator.userId)}
+            {@const userName = formatUserName({
+              name: collaborator.firstName,
+              surname: collaborator.lastName
+            })}
+            <Table.Row class="hover:[&,&>svelte-css-wrapper]:[&>th,td]:bg-transparent">
+              <Table.Cell>
+                <span class="block max-w-[240px] truncate font-medium" title={userName}
+                  >{userName}</span
                 >
-              </div>
-            </CardContent>
-          </Card>
-        {/each}
-      </div>
+              </Table.Cell>
+              <Table.Cell class="hidden md:table-cell">
+                <span
+                  class="block max-w-[240px] truncate text-muted-foreground"
+                  title={collaborator.userEmail}>{collaborator.userEmail}</span
+                >
+              </Table.Cell>
+              <Table.Cell>
+                <CollaboratorPermissionEditor
+                  {taskId}
+                  userId={collaborator.userId}
+                  {userName}
+                  currentPermission={collaborator.permission}
+                  canEdit={canEditCollaborators}
+                  onSuccess={() => collaboratorsQuery.refresh()}
+                />
+              </Table.Cell>
+              <Table.Cell class="hidden text-muted-foreground lg:table-cell">
+                {formatDistanceToNow(new Date(collaborator.addedAt), { addSuffix: true })}
+              </Table.Cell>
+              <Table.Cell class="text-right">
+                <RemoveCollaboratorButton
+                  {taskId}
+                  userId={collaborator.userId}
+                  {userName}
+                  targetPermission={collaborator.permission}
+                  {currentUserPermission}
+                  onSuccess={() => {
+                    collaboratorsQuery.refresh();
+                    assignableUsersQuery.refresh();
+                  }}
+                />
+              </Table.Cell>
+            </Table.Row>
+          {/each}
+        </Table.Body>
+      </Table.Root>
     {/if}
   </div>
 </div>
