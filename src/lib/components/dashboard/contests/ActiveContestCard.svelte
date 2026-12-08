@@ -33,7 +33,8 @@
     currentRank
   }: ActiveContestCardProps = $props();
 
-  let timeLeft = $state(endsIn);
+  // Resets when the parent passes a new endsIn; the interval counts it down in between.
+  let timeLeft = $derived(endsIn);
   let interval: ReturnType<typeof setInterval>;
 
   onMount(() => {

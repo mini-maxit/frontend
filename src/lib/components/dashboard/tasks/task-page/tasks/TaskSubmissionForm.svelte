@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import * as Card from '#lib/components/ui/card/index.js';
   import Code from '@lucide/svelte/icons/code';
   import Loader from '@lucide/svelte/icons/loader-circle';
@@ -42,9 +43,12 @@
   const submissionService = getSubmissionInstance();
 
   const { form, errors, enhance, submitting } = superForm(
-    defaults({ taskId, languageId: 0, solution: new File([], '') }, valibot(SubmitSolutionSchema)),
+    defaults(
+      untrack(() => ({ taskId, languageId: 0, solution: new File([], '') })),
+      valibot(SubmitSolutionSchema)
+    ),
     {
-      id: `submit-task-${taskId}`,
+      id: untrack(() => `submit-task-${taskId}`),
       validators: valibot(SubmitSolutionSchema),
       SPA: true,
       dataType: 'json',
@@ -53,7 +57,7 @@
         if (!submissionService || !form.valid) return;
 
         const result = await submissionService.submitSolution({
-          taskID: form.data.taskId,
+          taskID: taskId,
           solution: form.data.solution,
           languageID: form.data.languageId
         });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
   import { showApiError } from '#lib/errors/backend-error.js';
   import { Input } from '#lib/components/ui/input/index.js';
@@ -31,24 +32,27 @@
 
   let { contest, dialogOpen = $bindable(), onSuccess }: Props = $props();
 
+  // Seeded once: the card (and this dialog) is re-mounted when the contests list reloads.
+  const initial = untrack(() => contest);
+
   const contestsService = getContestsManagementInstance();
 
   // Initialize superform for SPA mode with client-side validation
   const { form, errors, enhance, submitting } = superForm(
     defaults(
       {
-        id: contest.id,
-        name: contest.name,
-        description: contest.description,
-        startAt: contest.startAt ?? '',
-        endAt: contest.endAt ?? '',
-        isSubmissionOpen: contest.isSubmissionOpen,
-        isPublic: contest.isPublic
+        id: initial.id,
+        name: initial.name,
+        description: initial.description,
+        startAt: initial.startAt ?? '',
+        endAt: initial.endAt ?? '',
+        isSubmissionOpen: initial.isSubmissionOpen,
+        isPublic: initial.isPublic
       },
       valibot(UpdateContestSchema)
     ),
     {
-      id: `edit-contest-${contest.id}`,
+      id: `edit-contest-${initial.id}`,
       validators: valibot(UpdateContestSchema),
       SPA: true,
       dataType: 'json',
@@ -99,8 +103,8 @@
   }
 
   // Initialize state with contest values
-  const startDateTime = parseDateTime(contest.startAt);
-  const endDateTime = parseDateTime(contest.endAt);
+  const startDateTime = parseDateTime(initial.startAt);
+  const endDateTime = parseDateTime(initial.endAt);
 
   let startDate = $state<DateValue | undefined>(startDateTime.date);
   let startTime = $state<string>(startDateTime.time);
@@ -108,7 +112,7 @@
   let endTime = $state<string | null>(endDateTime.time);
 
   // Checkbox states - need to get from the contest data
-  let hasEndTime = $state(!!contest.endAt);
+  let hasEndTime = $state(!!initial.endAt);
 
   function getDateTimeString(date: DateValue | undefined, time: string | null): string {
     if (!date) return '';

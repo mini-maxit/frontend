@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { formatUserName } from '#lib/utils/user.js';
   import { Button } from '#lib/components/ui/button/index.js';
   import { showApiError } from '#lib/errors/backend-error.js';
@@ -54,13 +55,14 @@
 
   let selectedUser = $derived(users?.items.find((u) => u.id === selectedUserId));
 
+  // Initial values only; onUpdate reads the live resourceId/resourceType props.
   const { form, errors, enhance, submitting } = superForm(
     defaults(
-      { resourceId: resourceId, userId: 0, permission: Permission.Edit },
+      untrack(() => ({ resourceId, userId: 0, permission: Permission.Edit })),
       valibot(AddCollaboratorSchema)
     ),
     {
-      id: `add-${resourceType}-collab-${resourceId}`,
+      id: untrack(() => `add-${resourceType}-collab-${resourceId}`),
       validators: valibot(AddCollaboratorSchema),
       SPA: true,
       dataType: 'json',
@@ -69,7 +71,7 @@
         if (!accessControlService || !form.valid) return;
 
         try {
-          await accessControlService.addCollaborator(resourceType, form.data.resourceId, {
+          await accessControlService.addCollaborator(resourceType, resourceId, {
             userId: form.data.userId,
             permission: form.data.permission as Permission.Edit | Permission.Manage
           });

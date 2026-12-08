@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { Button } from '#lib/components/ui/button/index.js';
   import { showApiError } from '#lib/errors/backend-error.js';
   import { Input } from '#lib/components/ui/input/index.js';
@@ -20,19 +21,22 @@
 
   let { group, dialogOpen = $bindable(), onSuccess }: Props = $props();
 
+  // Seeded once: after a save the form already holds the saved values.
+  const initial = untrack(() => group);
+
   const groupsService = getGroupsManagementInstance();
 
   // Initialize superform for SPA mode with client-side validation
   const { form, errors, enhance, submitting } = superForm(
     defaults(
       {
-        groupId: group.id,
-        name: group.name
+        groupId: initial.id,
+        name: initial.name
       },
       valibot(UpdateGroupSchema)
     ),
     {
-      id: `edit-group-${group.id}`,
+      id: `edit-group-${initial.id}`,
       validators: valibot(UpdateGroupSchema),
       SPA: true,
       dataType: 'json',
