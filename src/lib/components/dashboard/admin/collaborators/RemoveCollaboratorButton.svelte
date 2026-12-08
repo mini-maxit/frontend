@@ -7,9 +7,11 @@
   import * as m from '#lib/paraglide/messages.js';
   import { Permission, ResourceType } from '#lib/dto/accessControl.js';
   import { getAccessControlInstance } from '#lib/services/index.js';
+  import { collaboratorTexts } from './texts.js';
 
   interface Props {
-    contestId: number;
+    resourceType: ResourceType;
+    resourceId: number;
     userId: number;
     userName: string;
     targetPermission: Permission;
@@ -17,8 +19,15 @@
     onSuccess?: () => void;
   }
 
-  let { contestId, userId, userName, targetPermission, currentUserPermission, onSuccess }: Props =
-    $props();
+  let {
+    resourceType,
+    resourceId,
+    userId,
+    userName,
+    targetPermission,
+    currentUserPermission,
+    onSuccess
+  }: Props = $props();
 
   const accessControlService = getAccessControlInstance();
 
@@ -56,19 +65,19 @@
     event.preventDefault();
 
     if (!accessControlService) {
-      toast.error(m.contest_collaborators_remove_error());
+      toast.error(m.collaborators_remove_error());
       return;
     }
 
     isRemoving = true;
     try {
-      await accessControlService.deleteCollaborator(ResourceType.Contests, contestId, userId);
-      toast.success(m.contest_collaborators_remove_success());
+      await accessControlService.deleteCollaborator(resourceType, resourceId, userId);
+      toast.success(m.collaborators_remove_success());
       dialogOpen = false;
       if (onSuccess) onSuccess();
     } catch (error) {
-      console.error('Remove contest collaborator error:', error);
-      showApiError(error, m.contest_collaborators_remove_error());
+      console.error('Remove collaborator error:', error);
+      showApiError(error, m.collaborators_remove_error());
     } finally {
       isRemoving = false;
     }
@@ -81,7 +90,7 @@
     size="icon"
     class="h-6 w-6 text-muted-foreground hover:text-foreground"
     onclick={() => (dialogOpen = true)}
-    title={m.contest_collaborators_remove_title()}
+    title={m.collaborators_remove_title()}
   >
     <X class="h-4 w-4" />
   </Button>
@@ -89,19 +98,19 @@
   <Dialog.Root bind:open={dialogOpen}>
     <Dialog.Content>
       <Dialog.Header>
-        <Dialog.Title>{m.contest_collaborators_remove_confirm_title()}</Dialog.Title>
+        <Dialog.Title>{m.collaborators_remove_confirm_title()}</Dialog.Title>
         <Dialog.Description>
-          {m.contest_collaborators_remove_confirm_description({ userName })}
+          {collaboratorTexts[resourceType].removeConfirmDescription({ userName })}
         </Dialog.Description>
       </Dialog.Header>
 
       <form onsubmit={handleRemove}>
         <Dialog.Footer>
           <Button type="button" variant="outline" onclick={handleCancel} disabled={isRemoving}>
-            {m.contest_collaborators_remove_cancel()}
+            {m.collaborators_remove_cancel()}
           </Button>
           <Button type="submit" variant="default" disabled={isRemoving}>
-            {isRemoving ? 'Removing...' : m.contest_collaborators_remove_confirm()}
+            {isRemoving ? 'Removing...' : m.collaborators_remove_confirm()}
           </Button>
         </Dialog.Footer>
       </form>
