@@ -20,14 +20,15 @@
   import { valibot } from 'sveltekit-superforms/adapters';
 
   interface Props {
-    contestId: number;
+    resourceType: ResourceType;
+    resourceId: number;
     users: PaginatedData<User> | undefined;
     usersLoading: boolean;
     usersError: Error | null;
     onSuccess?: () => void;
   }
 
-  let { contestId, users, usersLoading, usersError, onSuccess }: Props = $props();
+  let { resourceType, resourceId, users, usersLoading, usersError, onSuccess }: Props = $props();
 
   const accessControlService = getAccessControlInstance();
 
@@ -55,11 +56,11 @@
 
   const { form, errors, enhance, submitting } = superForm(
     defaults(
-      { resourceId: contestId, userId: 0, permission: Permission.Edit },
+      { resourceId: resourceId, userId: 0, permission: Permission.Edit },
       valibot(AddCollaboratorSchema)
     ),
     {
-      id: `add-contest-collab-${contestId}`,
+      id: `add-${resourceType}-collab-${resourceId}`,
       validators: valibot(AddCollaboratorSchema),
       SPA: true,
       dataType: 'json',
@@ -68,17 +69,17 @@
         if (!accessControlService || !form.valid) return;
 
         try {
-          await accessControlService.addCollaborator(ResourceType.Contests, form.data.resourceId, {
+          await accessControlService.addCollaborator(resourceType, form.data.resourceId, {
             userId: form.data.userId,
             permission: form.data.permission as Permission.Edit | Permission.Manage
           });
-          toast.success(m.contest_collaborators_add_success());
+          toast.success(m.collaborators_add_success());
           dialogOpen = false;
           resetForm();
           if (onSuccess) onSuccess();
         } catch (error) {
-          console.error('Add contest collaborator error:', error);
-          showApiError(error, m.contest_collaborators_add_error());
+          console.error('Add collaborator error:', error);
+          showApiError(error, m.collaborators_add_error());
         }
       }
     }
@@ -93,9 +94,9 @@
   function getPermissionLabel(permission: Permission): string {
     switch (permission) {
       case Permission.Edit:
-        return m.contest_collaborators_permission_edit();
+        return m.collaborators_permission_edit();
       case Permission.Manage:
-        return m.contest_collaborators_permission_manage();
+        return m.collaborators_permission_manage();
       default:
         return permission;
     }
@@ -105,20 +106,20 @@
 <Dialog.Root bind:open={dialogOpen} onOpenChange={(open) => !open && resetForm()}>
   <Button variant="gradient" size="lg" onclick={() => (dialogOpen = true)}>
     <UserPlus />
-    {m.contest_collaborators_add_title()}
+    {m.collaborators_add_title()}
   </Button>
 
   <Dialog.Content class="max-w-2xl">
     <Dialog.Header>
-      <Dialog.Title>{m.contest_collaborators_add_dialog_title()}</Dialog.Title>
+      <Dialog.Title>{m.collaborators_add_dialog_title()}</Dialog.Title>
       <Dialog.Description>
-        {m.contest_collaborators_add_dialog_description()}
+        {m.collaborators_add_dialog_description()}
       </Dialog.Description>
     </Dialog.Header>
 
     {#if usersError}
       <div class="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
-        {m.contest_collaborators_users_load_error()}
+        {m.collaborators_users_load_error()}
       </div>
     {:else if usersLoading}
       <LoadingSpinner />
@@ -126,7 +127,7 @@
       <form method="POST" use:enhance class="space-y-6">
         <!-- User Search and Selection -->
         <div class="space-y-3">
-          <Label for="userSearch">{m.contest_collaborators_add_user_label()}</Label>
+          <Label for="userSearch">{m.collaborators_add_user_label()}</Label>
 
           <div class="relative">
             <Search
@@ -136,7 +137,7 @@
               id="userSearch"
               type="text"
               autocomplete="off"
-              placeholder={m.contest_collaborators_add_user_placeholder()}
+              placeholder={m.collaborators_add_user_placeholder()}
               bind:value={searchQuery}
               class="pl-10"
             />
@@ -146,7 +147,7 @@
           <div class="max-h-48 overflow-y-auto rounded-lg border border-border">
             {#if filteredUsers.length === 0}
               <div class="p-4 text-center text-muted-foreground">
-                {m.contest_collaborators_no_users_found()}
+                {m.collaborators_no_users_found()}
               </div>
             {:else}
               {#each filteredUsers as user (user.id)}
@@ -193,7 +194,7 @@
 
         <!-- Permission Selection -->
         <div class="space-y-2">
-          <Label for="permission">{m.contest_collaborators_add_permission_label()}</Label>
+          <Label for="permission">{m.collaborators_add_permission_label()}</Label>
           <Select.Root
             type="single"
             onValueChange={(value) => {
@@ -204,14 +205,14 @@
             <Select.Trigger class="w-full" id="permission">
               {selectedPermission
                 ? getPermissionLabel(selectedPermission)
-                : m.contest_collaborators_add_permission_placeholder()}
+                : m.collaborators_add_permission_placeholder()}
             </Select.Trigger>
             <Select.Content>
               <Select.Item value={Permission.Edit}>
-                {m.contest_collaborators_permission_edit()}
+                {m.collaborators_permission_edit()}
               </Select.Item>
               <Select.Item value={Permission.Manage}>
-                {m.contest_collaborators_permission_manage()}
+                {m.collaborators_permission_manage()}
               </Select.Item>
             </Select.Content>
           </Select.Root>
@@ -227,14 +228,14 @@
             }}
             disabled={$submitting}
           >
-            {m.contest_collaborators_add_cancel()}
+            {m.collaborators_add_cancel()}
           </Button>
           <Button
             type="submit"
             disabled={!selectedUserId || !selectedPermission || $submitting}
             class="transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
           >
-            {$submitting ? 'Adding...' : m.contest_collaborators_add_submit()}
+            {$submitting ? 'Adding...' : m.collaborators_add_submit()}
           </Button>
         </Dialog.Footer>
       </form>

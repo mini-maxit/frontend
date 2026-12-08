@@ -15,7 +15,8 @@
   import { valibot } from 'sveltekit-superforms/adapters';
 
   interface Props {
-    groupId: number;
+    resourceType: ResourceType;
+    resourceId: number;
     userId: number;
     userName: string;
     currentPermission: Permission;
@@ -24,7 +25,8 @@
   }
 
   let {
-    groupId,
+    resourceType,
+    resourceId,
     userId,
     userName,
     currentPermission,
@@ -43,11 +45,11 @@
 
   const { form, errors, enhance, submitting } = superForm(
     defaults(
-      { resourceId: groupId, userId, permission: currentPermission },
+      { resourceId: resourceId, userId, permission: currentPermission },
       valibot(UpdateCollaboratorSchema)
     ),
     {
-      id: `group-collab-perm-${groupId}-${userId}`,
+      id: `${resourceType}-collab-perm-${resourceId}-${userId}`,
       validators: valibot(UpdateCollaboratorSchema),
       SPA: true,
       dataType: 'json',
@@ -57,18 +59,18 @@
 
         try {
           await accessControlService.updateCollaborator(
-            ResourceType.Groups,
+            resourceType,
             form.data.resourceId,
             form.data.userId,
             { permission: form.data.permission as Permission.Edit | Permission.Manage }
           );
-          toast.success(m.group_collaborators_update_success());
+          toast.success(m.collaborators_update_success());
           dialogOpen = false;
           selectedPermission = null;
           if (onSuccess) onSuccess();
         } catch (error) {
-          console.error('Update group collaborator error:', error);
-          showApiError(error, m.group_collaborators_update_error());
+          console.error('Update collaborator error:', error);
+          showApiError(error, m.collaborators_update_error());
         }
       }
     }
@@ -77,11 +79,11 @@
   function getPermissionLabel(permission: Permission): string {
     switch (permission) {
       case Permission.Edit:
-        return m.group_collaborators_permission_edit();
+        return m.collaborators_permission_edit();
       case Permission.Manage:
-        return m.group_collaborators_permission_manage();
+        return m.collaborators_permission_manage();
       case Permission.Owner:
-        return m.group_collaborators_permission_owner();
+        return m.collaborators_permission_owner();
       default:
         return permission;
     }
@@ -127,7 +129,7 @@
       class="{getPermissionBadgeClass(
         currentPermission
       )} inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold transition-all hover:ring-2 hover:ring-ring/50"
-      title={m.group_collaborators_update_title()}
+      title={m.collaborators_update_title()}
     >
       <Shield class="h-3 w-3" />
       {getPermissionLabel(currentPermission)}
@@ -148,7 +150,7 @@
             : ''}"
         >
           <Shield class="h-3.5 w-3.5" />
-          {m.group_collaborators_permission_edit()}
+          {m.collaborators_permission_edit()}
         </button>
         <button
           type="button"
@@ -159,7 +161,7 @@
             : ''}"
         >
           <Shield class="h-3.5 w-3.5" />
-          {m.group_collaborators_permission_manage()}
+          {m.collaborators_permission_manage()}
         </button>
       </div>
     </Popover.Content>
@@ -179,9 +181,9 @@
 <Dialog.Root bind:open={dialogOpen}>
   <Dialog.Content>
     <Dialog.Header>
-      <Dialog.Title>{m.group_collaborators_update_confirm_title()}</Dialog.Title>
+      <Dialog.Title>{m.collaborators_update_confirm_title()}</Dialog.Title>
       <Dialog.Description>
-        {m.group_collaborators_update_confirm_description({
+        {m.collaborators_update_confirm_description({
           userName,
           currentPermission: getPermissionLabel(currentPermission),
           newPermission: selectedPermission ? getPermissionLabel(selectedPermission) : ''
@@ -192,10 +194,10 @@
     <form method="POST" use:enhance>
       <Dialog.Footer>
         <Button type="button" variant="outline" onclick={handleCancel} disabled={$submitting}>
-          {m.group_collaborators_update_cancel()}
+          {m.collaborators_update_cancel()}
         </Button>
         <Button type="submit" disabled={$submitting || !selectedPermission}>
-          {$submitting ? 'Updating...' : m.group_collaborators_update_confirm()}
+          {$submitting ? 'Updating...' : m.collaborators_update_confirm()}
         </Button>
       </Dialog.Footer>
     </form>

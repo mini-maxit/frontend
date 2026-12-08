@@ -11,15 +11,15 @@
 
   const levels = $derived([
     {
-      label: m.task_collaborators_permission_edit(),
+      label: m.collaborators_permission_edit(),
       text: {
         task: m.collab_info_edit_task(),
         contest: m.collab_info_edit_contest(),
         group: m.collab_info_edit_group()
       }[resource]
     },
-    { label: m.task_collaborators_permission_manage(), text: m.collab_info_manage() },
-    { label: m.task_collaborators_permission_owner(), text: m.collab_info_owner() }
+    { label: m.collaborators_permission_manage(), text: m.collab_info_manage() },
+    { label: m.collaborators_permission_owner(), text: m.collab_info_owner() }
   ]);
 </script>
 
