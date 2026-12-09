@@ -18,6 +18,7 @@ export enum AppRoutes {
   UserContestTask = `${AppRoutes.Dashboard}/user/contests/`,
   UserTasks = `${AppRoutes.Dashboard}/user/tasks`,
   UserProfile = `${AppRoutes.Dashboard}/user/profile`,
+  UserProfileEdit = `${AppRoutes.UserProfile}/edit`,
 
   Teacher = `${AppRoutes.Dashboard}/teacher`,
   TeacherContests = `${AppRoutes.Teacher}/contests`,

@@ -52,3 +52,10 @@ export const UpdateUserSchema = v.object({
 });
 
 export type UpdateUserInput = v.InferOutput<typeof UpdateUserSchema>;
+
+/**
+ * Schema for a user editing their own profile (no role, user ID taken from session)
+ */
+export const UpdateProfileSchema = v.omit(UpdateUserSchema, ['userId', 'role']);
+
+export type UpdateProfileInput = v.InferOutput<typeof UpdateProfileSchema>;

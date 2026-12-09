@@ -35,7 +35,7 @@ export class UserManagementService {
   }
 
   /**
-   * Update user details (admin only)
+   * Update user details (admins: any user, role included; others: own name/surname/email)
    */
   async updateUser(
     userId: number,
